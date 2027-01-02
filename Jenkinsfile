@@ -6,13 +6,12 @@ pipeline {
         maven 'Maven'
         jdk 'JDK17'
     }
-    environment {
 
+    environment {
         SONAR_HOST = 'http://65.0.133.115:9000'
         SONAR_PROJECT_KEY = 'my-project'
-
         AWS_REGION = 'ap-south-1'
-}
+    }
 
     stages {
 
@@ -32,11 +31,14 @@ pipeline {
                 sh 'mvn clean install'
             }
         }
-    }
-    stage('SonarQube Analysis') {
+
+        stage('SonarQube Analysis') {
             steps {
                 withCredentials([
-                    string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                    string(
+                        credentialsId: 'sonar-token',
+                        variable: 'SONAR_TOKEN'
+                    )
                 ]) {
                     sh '''
                         mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar \
@@ -48,6 +50,7 @@ pipeline {
                 }
             }
         }
+    }
 
     post {
         success {
