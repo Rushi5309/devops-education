@@ -6,6 +6,13 @@ pipeline {
         maven 'Maven'
         jdk 'JDK17'
     }
+    environment {
+
+        SONAR_HOST = 'http://65.0.133.115:9000'
+        SONAR_PROJECT_KEY = 'my-project'
+
+        AWS_REGION = 'ap-south-1'
+}
 
     stages {
 
@@ -26,6 +33,21 @@ pipeline {
             }
         }
     }
+    stage('SonarQube Analysis') {
+            steps {
+                withCredentials([
+                    string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                ]) {
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.8.0.7211:sonar \
+                        -Dsonar.projectKey=$SONAR_PROJECT_KEY \
+                        -Dsonar.host.url=$SONAR_HOST \
+                        -Dsonar.token=$SONAR_TOKEN \
+                        -Dsonar.java.binaries=target/classes
+                    '''
+                }
+            }
+        }
 
     post {
         success {
